@@ -1,0 +1,52 @@
+import random
+
+foods = ["Rice", "Chicken", "Egg", "Oats", "Lentils"]
+calories = [130, 165, 155, 389, 116]
+protein = [2.7, 31, 13, 16.9, 9]
+cost = [6, 30, 15, 12, 9]
+
+POP_SIZE = 50
+GENERATIONS = 100
+MUTATION_RATE = 0.1
+n_foods = len(foods)
+
+
+def create_individual():
+    return [random.randint(0, 10) for _ in range(n_foods)]
+
+
+def fitness(x):
+    cal = sum(x[i] * calories[i] for i in range(n_foods))
+    pro = sum(x[i] * protein[i] for i in range(n_foods))
+    price = sum(x[i] * cost[i] for i in range(n_foods))
+
+    penalty = max(0, 1800 - cal) * 5
+    penalty += max(0, cal - 2200) * 5
+    penalty += max(0, 100 - pro) * 20
+    return price + penalty
+
+
+population = [create_individual() for _ in range(POP_SIZE)]
+
+for _ in range(GENERATIONS):
+    population.sort(key=fitness)
+    new_pop = population[:2]
+
+    while len(new_pop) < POP_SIZE:
+        p1, p2 = random.sample(population[:25], 2)
+        child = [p1[i] if random.random() < 0.5 else p2[i] for i in range(n_foods)]
+
+        for i in range(n_foods):
+            if random.random() < MUTATION_RATE:
+                child[i] = random.randint(0, 10)
+
+        new_pop.append(child)
+
+    population = new_pop
+
+best = min(population, key=fitness)
+print("Best Diet Plan:")
+for i in range(n_foods):
+    print(f"{foods[i]} : {best[i] * 100} g")
+print("Total cost: Rs.", sum(best[i] * cost[i] for i in range(n_foods)))
+print("Fitness :", fitness(best))
