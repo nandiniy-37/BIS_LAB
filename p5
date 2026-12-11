@@ -1,0 +1,36 @@
+import numpy as np
+
+start = np.array([0.0, 0.0])
+goal = np.array([8.0, 6.0])
+
+N = 10
+T = 30
+
+wolves = np.random.uniform(0, 10, (N, 2))
+
+
+def fitness(x):
+    return np.linalg.norm(x - goal)
+
+
+for t in range(T):
+    scores = np.array([fitness(w) for w in wolves])
+    idx = np.argsort(scores)
+
+    alpha = wolves[idx[0]].copy()
+    beta = wolves[idx[1]].copy()
+    delta = wolves[idx[2]].copy()
+
+    a = 2 - 2 * t / T
+
+    for i in range(N):
+        X = []
+        for leader in [alpha, beta, delta]:
+            A = 2 * a * np.random.rand(2) - a
+            C = 2 * np.random.rand(2)
+            D = abs(C * leader - wolves[i])
+            X.append(leader - A * D)
+        wolves[i] = np.clip(np.mean(X, axis=0), 0, 10)
+
+print("Best Robot Position:", alpha)
+print("Minimum Distance:", fitness(alpha))
